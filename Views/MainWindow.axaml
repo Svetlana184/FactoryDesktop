@@ -1,0 +1,58 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:FactoryDesktop.ViewModels"
+        xmlns:views="using:FactoryDesktop.Views"
+        x:Class="FactoryDesktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="ТОиР-Проф"
+        Width="1280" Height="800"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataTemplates>
+        <DataTemplate DataType="vm:DashboardViewModel">
+            <views:DashboardView/>
+        </DataTemplate>
+        <DataTemplate DataType="vm:EquipmentViewModel">
+            <views:EquipmentView/>
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <Grid ColumnDefinitions="240,*">
+
+        <DockPanel Grid.Column="0">
+            <TextBlock DockPanel.Dock="Top" Text="ТОиР-Проф"/>
+
+            <ListBox x:Name="MenuList" SelectionMode="Single">
+                <ListBoxItem x:Name="MenuItemDashboard"
+                             Content="Главная"
+                             Tag="dashboard"/>
+                <ListBoxItem x:Name="MenuItemEquipment"
+                             Content="Оборудование"
+                             Tag="equipment"/>
+            </ListBox>
+        </DockPanel>
+
+        <DockPanel Grid.Column="1">
+
+            <DockPanel DockPanel.Dock="Top">
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock Text="{Binding UserInfo}"/>
+                    <TextBlock>
+                        <Run Text="{Binding Role}"/>
+                        <Run Text=" · "/>
+                        <Run Text="{Binding Workshop}"/>
+                    </TextBlock>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Обновить"
+                            Command="{Binding Dashboard.RefreshCommand}"/>
+                    <TextBlock Text="{Binding Initials}"/>
+                    <Button Content="Выход" Click="OnLogoutClick"/>
+                </StackPanel>
+            </DockPanel>
+
+            <ContentControl Content="{Binding CurrentPage}" Margin="8"/>
+        </DockPanel>
+    </Grid>
+</Window>

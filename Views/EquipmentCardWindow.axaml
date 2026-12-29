@@ -1,0 +1,92 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:FactoryDesktop.ViewModels"
+        x:Class="FactoryDesktop.Views.EquipmentCardWindow"
+        x:DataType="vm:EquipmentCardViewModel"
+        Title="Карточка оборудования"
+        Width="860" Height="640"
+        WindowStartupLocation="CenterOwner">
+
+    <DockPanel Margin="8">
+
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="{Binding EquipmentNumber}"/>
+            <TextBlock Text="{Binding Name}"/>
+        </StackPanel>
+
+        <TabControl SelectedIndex="{Binding SelectedTabIndex}">
+
+            <TabItem Header="Основная информация">
+                <ScrollViewer>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Модель:" Width="180"/>
+                            <TextBlock Text="{Binding Model}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Заводской номер:" Width="180"/>
+                            <TextBlock Text="{Binding ZavodNumber}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Производитель:" Width="180"/>
+                            <TextBlock Text="{Binding Manufacturer}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Дата ввода в эксплуатацию:" Width="180"/>
+                            <TextBlock Text="{Binding CommissionDate}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Дата ввода в работу:" Width="180"/>
+                            <TextBlock Text="{Binding WorkDate}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Срок гарантии:" Width="180"/>
+                            <TextBlock Text="{Binding GarantiaDate}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Статус:" Width="180"/>
+                            <TextBlock Text="{Binding Status}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Ссылка на паспорт:" Width="180"/>
+                            <TextBlock Text="{Binding PassportLink}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="История заявок">
+                <DataGrid ItemsSource="{Binding Orders}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="№" Binding="{Binding Number}" Width="120"/>
+                        <DataGridTextColumn Header="Тип" Binding="{Binding Types}" Width="110"/>
+                        <DataGridTextColumn Header="Приоритет" Binding="{Binding Prioritet}" Width="110"/>
+                        <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
+                        <DataGridTextColumn Header="План. начало" Binding="{Binding DateOfStart}" Width="130"/>
+                        <DataGridTextColumn Header="Факт. конец" Binding="{Binding RealDateOfEnd}" Width="130"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="История ТО">
+                <DataGrid ItemsSource="{Binding Schedule}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Вид ТО" Binding="{Binding CodeTypesTo}" Width="160"/>
+                        <DataGridTextColumn Header="Плановая дата" Binding="{Binding PlannedDate}" Width="160"/>
+                        <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="160"/>
+                        <DataGridTextColumn Header="Бригада" Binding="{Binding BrigadeId}" Width="120"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
+            <Button Content="Создать заявку" Click="OnCreateOrderClick"/>
+            <Button Content="Закрыть" Click="OnCloseClick"/>
+        </StackPanel>
+    </DockPanel>
+</Window>

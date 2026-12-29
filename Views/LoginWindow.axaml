@@ -1,0 +1,44 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:FactoryDesktop.ViewModels"
+        x:Class="FactoryDesktop.Views.LoginWindow"
+        x:DataType="vm:LoginViewModel"
+        Title="ТОиР-Проф — Вход"
+        Width="460" Height="560"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False">
+
+    <StackPanel Margin="16">
+
+        <TextBlock Text="Вход в систему"/>
+
+        <TextBlock Text="Email"/>
+        <TextBox Text="{Binding Email}" Watermark="Введите email"/>
+
+        <TextBlock Text="Пароль"/>
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBox Grid.Column="0"
+                     x:Name="PasswordBox"
+                     Text="{Binding Password}"
+                     PasswordChar="•"
+                     Watermark="Введите пароль"/>
+            <ToggleButton Grid.Column="1"
+                          Content="👁"
+                          IsChecked="{Binding #PasswordBox.RevealPassword, Mode=TwoWay}"/>
+        </Grid>
+
+        <CheckBox Content="Запомнить меня" IsChecked="{Binding RememberMe}"/>
+
+        <TextBlock Text="{Binding Error}"
+                   TextWrapping="Wrap"
+                   IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+        <Button Content="Войти"
+                Command="{Binding LoginCommand}"
+                IsEnabled="{Binding !IsBusy}"/>
+
+        <Button Content="Восстановить пароль"
+                Command="{Binding ForgotPasswordCommand}"
+                Click="OnForgotPasswordClick"/>
+    </StackPanel>
+</Window>

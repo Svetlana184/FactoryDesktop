@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FactoryDesktop.ViewModels"
+             x:Class="FactoryDesktop.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="8">
+
+            <TextBlock Text="Главная"/>
+
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                <Border Grid.Column="0" BorderBrush="LightGray" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Всего оборудования"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding TotalEquipment}"/>
+                            <TextBlock Text="/"/>
+                            <TextBlock Text="{Binding InRepair}"/>
+                        </StackPanel>
+                        <TextBlock Text="в ремонте"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" BorderBrush="LightGray" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Активные заявки"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding ActiveOrders}"/>
+                            <TextBlock Text="/"/>
+                            <TextBlock Text="{Binding OverdueOrders}"/>
+                        </StackPanel>
+                        <TextBlock Text="просрочено"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" BorderBrush="LightGray" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Заявок на сегодня"/>
+                        <TextBlock Text="{Binding TodayOrders}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="3" BorderBrush="LightGray" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Среднее время выполнения"/>
+                        <TextBlock Text="{Binding AvgDays, StringFormat={}{0:F1} дн}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock Text="Заявки в работе"/>
+            <DataGrid ItemsSource="{Binding ActiveOrdersList}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      Height="280">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="№ заявки" Binding="{Binding Number}" Width="140"/>
+                    <DataGridTextColumn Header="Оборудование" Binding="{Binding EquipmentNumber}" Width="180"/>
+                    <DataGridTextColumn Header="Приоритет" Binding="{Binding Prioritet}" Width="130"/>
+                    <DataGridTextColumn Header="Тип" Binding="{Binding Types}" Width="120"/>
+                    <DataGridTextColumn Header="Бригада" Binding="{Binding BrigadesId}" Width="100"/>
+                    <DataGridTextColumn Header="Дата начала (план)" Binding="{Binding DateOfStart}" Width="170"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <TextBlock Text="Предстоящие ТО (7 дней)"/>
+            <ItemsControl ItemsSource="{Binding UpcomingSchedule}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <TextBlock Grid.Column="0" Text="{Binding EquipmentNumber}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding CodeTypesTo}"/>
+                            <TextBlock Grid.Column="2" Text="{Binding PlannedDate}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

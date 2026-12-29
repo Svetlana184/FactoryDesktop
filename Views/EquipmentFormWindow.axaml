@@ -1,0 +1,66 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:FactoryDesktop.ViewModels"
+        x:Class="FactoryDesktop.Views.EquipmentFormWindow"
+        x:DataType="vm:EquipmentFormViewModel"
+        Title="Оборудование"
+        Width="560" Height="720"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+    <DockPanel Margin="8">
+
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Title}"/>
+
+        <ScrollViewer>
+            <StackPanel>
+
+                <TextBlock Text="Инвентарный номер *"/>
+                <TextBox Text="{Binding EquipmentNumber}" IsEnabled="{Binding !IsEditMode}"/>
+
+                <TextBlock Text="Наименование *"/>
+                <TextBox Text="{Binding Name}"/>
+
+                <TextBlock Text="Модель"/>
+                <TextBox Text="{Binding Model}"/>
+
+                <TextBlock Text="Заводской номер"/>
+                <TextBox Text="{Binding ZavodNumber}"/>
+
+                <TextBlock Text="Дата ввода в эксплуатацию"/>
+                <DatePicker SelectedDate="{Binding CommissionDate}"/>
+
+                <TextBlock Text="Дата ввода в работу"/>
+                <DatePicker SelectedDate="{Binding WorkDate}"/>
+
+                <TextBlock Text="Производитель"/>
+                <TextBox Text="{Binding Manufacturer}"/>
+
+                <TextBlock Text="Срок гарантии"/>
+                <DatePicker SelectedDate="{Binding GarantiaDate}"/>
+
+                <TextBlock Text="Статус"/>
+                <ComboBox SelectedItem="{Binding Status}">
+                    <ComboBoxItem Content="в работе"/>
+                    <ComboBoxItem Content="в ремонте"/>
+                    <ComboBoxItem Content="в простое"/>
+                    <ComboBoxItem Content="выведено из эксплуатации"/>
+                </ComboBox>
+
+                <TextBlock Text="Ссылка на технический паспорт"/>
+                <TextBox Text="{Binding PassportLink}"/>
+
+                <TextBlock Text="{Binding Error}"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
+            <Button Content="Отмена" Click="OnCancelClick"/>
+            <Button Content="Сохранить"
+                    Command="{Binding SaveCommand}"
+                    IsEnabled="{Binding !IsBusy}"/>
+        </StackPanel>
+    </DockPanel>
+</Window>

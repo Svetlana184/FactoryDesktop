@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FactoryDesktop.ViewModels"
+             x:Class="FactoryDesktop.Views.EquipmentView"
+             x:DataType="vm:EquipmentViewModel">
+
+    <DockPanel>
+
+        <StackPanel DockPanel.Dock="Top" Spacing="4">
+            <TextBlock Text="Оборудование цеха"/>
+
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+                <TextBox Grid.Column="0" Text="{Binding Search}" Watermark="Поиск"/>
+
+                <ComboBox Grid.Column="1" SelectedItem="{Binding StatusFilter}">
+                    <ComboBoxItem Content="все"/>
+                    <ComboBoxItem Content="в работе"/>
+                    <ComboBoxItem Content="в ремонте"/>
+                    <ComboBoxItem Content="в простое"/>
+                    <ComboBoxItem Content="выведено из эксплуатации"/>
+                </ComboBox>
+
+                <ComboBox Grid.Column="2" SelectedItem="{Binding PageSize}">
+                    <ComboBoxItem Content="25"/>
+                    <ComboBoxItem Content="50"/>
+                    <ComboBoxItem Content="100"/>
+                </ComboBox>
+
+                <Button Grid.Column="3"
+                        Content="Сбросить фильтры"
+                        Command="{Binding ResetFiltersCommand}"/>
+
+                <Button Grid.Column="4"
+                        Content="+ Добавить оборудование"
+                        Click="OnAddClick"/>
+            </Grid>
+
+            <TextBlock Text="{Binding Error}"
+                       IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+        </StackPanel>
+
+        <DataGrid ItemsSource="{Binding PageItems}"
+                  SelectedItem="{Binding SelectedEquipment, Mode=TwoWay}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  DoubleTapped="OnRowDoubleTapped">
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="№" Binding="{Binding EquipmentNumber}" Width="160"/>
+                <DataGridTextColumn Header="Наименование" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="140"/>
+                <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="160"/>
+                <DataGridTextColumn Header="Дата ввода" Binding="{Binding CommissionDate}" Width="140"/>
+
+                <DataGridTemplateColumn Header="Действия" Width="260">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Изменить" Click="OnEditClick"/>
+                                <Button Content="Удалить" Click="OnDeleteClick"/>
+                                <Button Content="История ТО" Click="OnHistoryClick"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
+            <Button Content="Назад"
+                    Command="{Binding PrevPageCommand}"
+                    IsEnabled="{Binding CanPrev}"/>
+            <TextBlock>
+                <Run Text="Стр. "/>
+                <Run Text="{Binding Page}"/>
+                <Run Text=" из "/>
+                <Run Text="{Binding TotalPages}"/>
+                <Run Text=" · всего: "/>
+                <Run Text="{Binding TotalFiltered}"/>
+            </TextBlock>
+            <Button Content="Вперёд"
+                    Command="{Binding NextPageCommand}"
+                    IsEnabled="{Binding CanNext}"/>
+        </StackPanel>
+    </DockPanel>
+</UserControl>
