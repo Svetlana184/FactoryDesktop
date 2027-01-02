@@ -1,17 +1,18 @@
 using System.Net.Http.Json;
-using System.Text.Json;
+using System.Net.Http;
 using System.Threading.Tasks;
 using FactoryDesktop.Models;
+using System;
 
 namespace FactoryDesktop.Services;
 
 public class AuthService
 {
-    private readonly ApiClient _api = ApiClient.Instance;
+    private readonly HttpClient _http = new() { BaseAddress = new Uri("http://localhost:5010/") };
 
     public async Task<LoginResponse?> LoginAsync(string email, string password)
     {
-        var res = await _api.PostAsync("api/login",
+        var res = await _http.PostAsJsonAsync("api/login",
             new LoginRequest { Email = email, HashPassword = password });
         if (!res.IsSuccessStatusCode) return null;
 
