@@ -32,7 +32,7 @@
 
                 <Button Grid.Column="4"
                         Content="+ Добавить оборудование"
-                        Click="OnAddClick"/>
+                        Command="{Binding AddCommand}"/>
             </Grid>
 
             <TextBlock Text="{Binding Error}"
@@ -56,9 +56,15 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal">
-                                <Button Content="Изменить" Click="OnEditClick"/>
-                                <Button Content="Удалить" Click="OnDeleteClick"/>
-                                <Button Content="История ТО" Click="OnHistoryClick"/>
+                                <Button Content="Изменить"
+                                        Command="{Binding $parent[UserControl].((vm:EquipmentViewModel)DataContext).EditCommand}"
+                                        CommandParameter="{Binding}"/>
+                                <Button Content="Удалить"
+                                        Command="{Binding $parent[UserControl].((vm:EquipmentViewModel)DataContext).DeleteCommand}"
+                                        CommandParameter="{Binding}"/>
+                                <Button Content="История ТО"
+                                        Command="{Binding $parent[UserControl].((vm:EquipmentViewModel)DataContext).HistoryCommand}"
+                                        CommandParameter="{Binding}"/>
                             </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>

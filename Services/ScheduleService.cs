@@ -11,7 +11,4 @@ public class ScheduleService
 
     public Task<List<Schedule>?> GetAllAsync() =>
         _api.GetAsync<List<Schedule>>("schedule");
-
-    public Task<Schedule?> GetByIdAsync(int id) =>
-        _api.GetAsync<Schedule>($"schedule/{id}");
 }

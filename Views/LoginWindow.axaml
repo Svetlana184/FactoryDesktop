@@ -4,41 +4,26 @@
         x:Class="FactoryDesktop.Views.LoginWindow"
         x:DataType="vm:LoginViewModel"
         Title="ТОиР-Проф — Вход"
-        Width="460" Height="560"
-        WindowStartupLocation="CenterScreen"
-        CanResize="False">
+        Width="460" Height="560">
 
-    <StackPanel Margin="16">
-
+    <StackPanel Margin="20">
         <TextBlock Text="Вход в систему"/>
-
         <TextBlock Text="Email"/>
         <TextBox Text="{Binding Email}" Watermark="Введите email"/>
-
         <TextBlock Text="Пароль"/>
-        <Grid ColumnDefinitions="*,Auto">
-            <TextBox Grid.Column="0"
-                     x:Name="PasswordBox"
+        <StackPanel Orientation="Horizontal">
+            <TextBox x:Name="PasswordBox"
                      Text="{Binding Password}"
-                     PasswordChar="•"
+                     PasswordChar="*"
                      Watermark="Введите пароль"/>
-            <ToggleButton Grid.Column="1"
-                          Content="👁"
+            <ToggleButton
+                          Content="Показать/скрыть"
                           IsChecked="{Binding #PasswordBox.RevealPassword, Mode=TwoWay}"/>
-        </Grid>
-
-        <CheckBox Content="Запомнить меня" IsChecked="{Binding RememberMe}"/>
-
-        <TextBlock Text="{Binding Error}"
-                   TextWrapping="Wrap"
-                   IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-
+        </StackPanel>
+        <CheckBox Content="Запомнить меня"/>
         <Button Content="Войти"
-                Command="{Binding LoginCommand}"
-                IsEnabled="{Binding !IsBusy}"/>
-
+                Command="{Binding LoginCommand}"/>
         <Button Content="Восстановить пароль"
-                Command="{Binding ForgotPasswordCommand}"
-                Click="OnForgotPasswordClick"/>
+                Command="{Binding ForgotPasswordCommand}"/>
     </StackPanel>
 </Window>

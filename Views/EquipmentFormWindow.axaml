@@ -4,28 +4,23 @@
         x:Class="FactoryDesktop.Views.EquipmentFormWindow"
         x:DataType="vm:EquipmentFormViewModel"
         Title="Оборудование"
-        Width="560" Height="720"
-        WindowStartupLocation="CenterOwner"
-        CanResize="False">
+        Width="560" Height="720">
 
     <DockPanel Margin="8">
 
-        <TextBlock DockPanel.Dock="Top" Text="{Binding Title}"/>
-
-        <ScrollViewer>
+            <TextBlock DockPanel.Dock="Top" Text="{Binding Title}"/>
             <StackPanel>
-
                 <TextBlock Text="Инвентарный номер *"/>
-                <TextBox Text="{Binding EquipmentNumber}" IsEnabled="{Binding !IsEditMode}"/>
+                <TextBox Text="{Binding Equipment.EquipmentNumber}" IsEnabled="{Binding !IsEditMode}"/>
 
                 <TextBlock Text="Наименование *"/>
-                <TextBox Text="{Binding Name}"/>
+                <TextBox Text="{Binding Equipment.Name}"/>
 
                 <TextBlock Text="Модель"/>
-                <TextBox Text="{Binding Model}"/>
+                <TextBox Text="{Binding Equipment.Model}"/>
 
                 <TextBlock Text="Заводской номер"/>
-                <TextBox Text="{Binding ZavodNumber}"/>
+                <TextBox Text="{Binding Equipment.ZavodNumber}"/>
 
                 <TextBlock Text="Дата ввода в эксплуатацию"/>
                 <DatePicker SelectedDate="{Binding CommissionDate}"/>
@@ -34,13 +29,13 @@
                 <DatePicker SelectedDate="{Binding WorkDate}"/>
 
                 <TextBlock Text="Производитель"/>
-                <TextBox Text="{Binding Manufacturer}"/>
+                <TextBox Text="{Binding Equipment.Manufacturer}"/>
 
                 <TextBlock Text="Срок гарантии"/>
                 <DatePicker SelectedDate="{Binding GarantiaDate}"/>
 
                 <TextBlock Text="Статус"/>
-                <ComboBox SelectedItem="{Binding Status}">
+                <ComboBox SelectedItem="{Binding Equipment.Status}">
                     <ComboBoxItem Content="в работе"/>
                     <ComboBoxItem Content="в ремонте"/>
                     <ComboBoxItem Content="в простое"/>
@@ -48,19 +43,9 @@
                 </ComboBox>
 
                 <TextBlock Text="Ссылка на технический паспорт"/>
-                <TextBox Text="{Binding PassportLink}"/>
-
-                <TextBlock Text="{Binding Error}"
-                           TextWrapping="Wrap"
-                           IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                <TextBox Text="{Binding Equipment.PassportLink}"/>
             </StackPanel>
-        </ScrollViewer>
-
-        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
-            <Button Content="Отмена" Click="OnCancelClick"/>
-            <Button Content="Сохранить"
-                    Command="{Binding SaveCommand}"
-                    IsEnabled="{Binding !IsBusy}"/>
-        </StackPanel>
+            
+        <Button Content="Сохранить" Command="{Binding SaveCommand}"/>
     </DockPanel>
 </Window>

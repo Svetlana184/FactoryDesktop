@@ -11,7 +11,4 @@ public class WorkOrderService
 
     public Task<List<WorkOrder>?> GetAllAsync() =>
         _api.GetAsync<List<WorkOrder>>("workorder");
-
-    public Task<WorkOrder?> GetByIdAsync(int id) =>
-        _api.GetAsync<WorkOrder>($"workorder/{id}");
 }

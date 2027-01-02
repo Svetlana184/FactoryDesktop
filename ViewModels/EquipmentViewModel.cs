@@ -1,29 +1,31 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FactoryDesktop.Models;
 using FactoryDesktop.Services;
-using System.Linq;
+using FactoryDesktop.Views;
 
 namespace FactoryDesktop.ViewModels;
 
 public partial class EquipmentViewModel : ViewModelBase
 {
+    private readonly ApiClient _api;
     private readonly EquipmentService _service;
     private List<Equipment> _all = new();
-    private readonly ApiClient _api;
 
     public ApiClient GetApi() => _api;
-    [ObservableProperty] private Equipment? selectedEquipment;
+    public Window? Owner { get; set; }
 
+    [ObservableProperty] private Equipment? selectedEquipment;
     [ObservableProperty] private string search = "";
     [ObservableProperty] private string statusFilter = "все";
     [ObservableProperty] private int page = 1;
     [ObservableProperty] private int pageSize = 25;
     [ObservableProperty] private string error = "";
-    [ObservableProperty] private bool isBusy;
 
     public List<Equipment> PageItems { get; private set; } = new();
     public int TotalFiltered { get; private set; }
@@ -31,20 +33,21 @@ public partial class EquipmentViewModel : ViewModelBase
     public bool CanPrev => Page > 1;
     public bool CanNext => Page < TotalPages;
 
-    public EquipmentViewModel(ApiClient api) { _api = api; _service = new EquipmentService(api); }
+    public EquipmentViewModel(ApiClient api)
+    {
+        _api = api;
+        _service = new EquipmentService(api);
+    }
 
     public override Task LoadAsync() => RefreshAsync();
 
     [RelayCommand]
     private async Task RefreshAsync()
     {
-        IsBusy = true;
-        _all = await _service.GetAllAsync() ?? new();
-        _all = _all
+        _all = (await _service.GetAllAsync() ?? new())
             .Where(e => Session.Current.WorkshopId == null || e.WorkshopId == Session.Current.WorkshopId)
             .ToList();
         ApplyFilter();
-        IsBusy = false;
     }
 
     private void ApplyFilter()
@@ -71,17 +74,43 @@ public partial class EquipmentViewModel : ViewModelBase
     [RelayCommand] private void PrevPage() { if (CanPrev) { Page--; ApplyFilter(); } }
 
     [RelayCommand]
-    private void ResetFilters()
-    {
-        Search = "";
-        StatusFilter = "все";
-        Page = 1;
-        ApplyFilter();
-    }
+    private void ResetFilters() { Search = ""; StatusFilter = "все"; Page = 1; ApplyFilter(); }
 
     partial void OnSearchChanged(string value) { Page = 1; ApplyFilter(); }
     partial void OnStatusFilterChanged(string value) { Page = 1; ApplyFilter(); }
     partial void OnPageSizeChanged(int value) { Page = 1; ApplyFilter(); }
+
+    [RelayCommand]
+    private async Task AddAsync()
+    {
+        if (Owner is null) return;
+        var dlg = new EquipmentFormWindow(_api, null);
+        await dlg.ShowDialog(Owner);
+    }
+
+    [RelayCommand]
+    private async Task EditAsync(Equipment? eq)
+    {
+        if (Owner is null || eq is null) return;
+        var dlg = new EquipmentFormWindow(_api, eq);
+        await dlg.ShowDialog(Owner);
+    }
+
+    [RelayCommand]
+    private async Task HistoryAsync(Equipment? eq)
+    {
+        if (Owner is null || eq is null) return;
+        var dlg = new EquipmentCardWindow(_api, eq, true);
+        await dlg.ShowDialog(Owner);
+    }
+
+    [RelayCommand]
+    private async Task OpenCardAsync(Equipment? eq)
+    {
+        if (Owner is null || eq is null) return;
+        var dlg = new EquipmentCardWindow(_api, eq, false);
+        await dlg.ShowDialog(Owner);
+    }
 
     [RelayCommand]
     private async Task DeleteAsync(Equipment eq)
@@ -92,8 +121,6 @@ public partial class EquipmentViewModel : ViewModelBase
             Error = res.StatusCode == System.Net.HttpStatusCode.Conflict
                 ? "Оборудование нельзя удалить, так как у него есть связанные заявки"
                 : $"Ошибка удаления: {(int)res.StatusCode}";
-            return;
         }
-        await RefreshAsync();
     }
 }

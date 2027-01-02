@@ -1,20 +1,19 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FactoryDesktop.Models;
 using FactoryDesktop.Services;
-using System.Linq;
 
 namespace FactoryDesktop.ViewModels;
 
 public partial class DashboardViewModel : ViewModelBase
 {
-    private readonly EquipmentService _equipmentService;
-    private readonly WorkOrderService _ordersService;
-    private readonly ScheduleService _scheduleService;
-    private readonly BrigadeService _brigadeService;
+    private readonly ApiClient _api;
+    private DispatcherTimer? _timer;
 
     [ObservableProperty] private int totalEquipment;
     [ObservableProperty] private int inRepair;
@@ -22,41 +21,34 @@ public partial class DashboardViewModel : ViewModelBase
     [ObservableProperty] private int overdueOrders;
     [ObservableProperty] private int todayOrders;
     [ObservableProperty] private double avgDays;
-    [ObservableProperty] private bool isBusy;
 
     public List<WorkOrder> ActiveOrdersList { get; private set; } = new();
     public List<Schedule> UpcomingSchedule { get; private set; } = new();
-    public Dictionary<int, string> BrigadeNames { get; private set; } = new();
-    public Dictionary<string, string> EquipmentNames { get; private set; } = new();
 
-    public DashboardViewModel(ApiClient api)
+    public DashboardViewModel(ApiClient api) => _api = api;
+
+    public override Task LoadAsync()
     {
-        _equipmentService = new EquipmentService(api);
-        _ordersService = new WorkOrderService(api);
-        _scheduleService = new ScheduleService(api);
-        _brigadeService = new BrigadeService(api);
+        if (_timer is null)
+        {
+            _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
+            _timer.Tick += async (_, _) => await RefreshAsync();
+            _timer.Start();
+        }
+        return RefreshAsync();
     }
-
-    public override Task LoadAsync() => RefreshAsync();
 
     [RelayCommand]
     private async Task RefreshAsync()
     {
-        IsBusy = true;
-
-        var equipment = await _equipmentService.GetAllAsync() ?? new();
-        var orders = await _ordersService.GetAllAsync() ?? new();
-        var schedules = await _scheduleService.GetAllAsync() ?? new();
-        var brigades = await _brigadeService.GetAllAsync() ?? new();
+        var equipment = await _api.GetAsync<List<Equipment>>("api/equipment");
+        var orders = await _api.GetAsync<List<WorkOrder>>("workorder");
+        var schedules = await _api.GetAsync<List<Schedule>>("schedule");
 
         var myEq = equipment
             .Where(e => Session.Current.WorkshopId == null || e.WorkshopId == Session.Current.WorkshopId)
             .ToList();
         var myEqNumbers = myEq.Select(e => e.EquipmentNumber).ToHashSet();
-
-        EquipmentNames = myEq.ToDictionary(e => e.EquipmentNumber, e => e.Name);
-        BrigadeNames = brigades.ToDictionary(b => b.CodeBrigade, b => b.Name);
-
         var myOrders = orders.Where(o => myEqNumbers.Contains(o.EquipmentNumber)).ToList();
         var mySchedules = schedules.Where(s => myEqNumbers.Contains(s.EquipmentNumber)).ToList();
 
@@ -64,31 +56,19 @@ public partial class DashboardViewModel : ViewModelBase
 
         TotalEquipment = myEq.Count;
         InRepair = myEq.Count(e => e.Status == "в ремонте");
-
-        ActiveOrdersList = myOrders
-            .Where(o => o.RealDateOfEnd == null)
-            .OrderByDescending(o => o.Id)
-            .Take(10)
-            .ToList();
+        ActiveOrdersList = myOrders.Where(o => o.RealDateOfEnd == null).OrderByDescending(o => o.Id).Take(10).ToList();
         ActiveOrders = myOrders.Count(o => o.RealDateOfEnd == null);
         OverdueOrders = myOrders.Count(o => o.DateOfEnd < today && o.RealDateOfEnd == null);
         TodayOrders = myOrders.Count(o => o.DateOfStart == today);
-
-        var closed = myOrders
+        AvgDays = myOrders
             .Where(o => o.RealDateOfStart != null && o.RealDateOfEnd != null)
             .Select(o => o.RealDateOfEnd!.Value.DayNumber - o.RealDateOfStart!.Value.DayNumber)
-            .ToList();
-        AvgDays = closed.Count == 0 ? 0 : closed.Average();
-
+            .DefaultIfEmpty(0).Average();
         UpcomingSchedule = mySchedules
             .Where(s => s.PlannedDate >= today && s.PlannedDate <= today.AddDays(7))
-            .OrderBy(s => s.PlannedDate)
-            .Take(7)
-            .ToList();
+            .OrderBy(s => s.PlannedDate).Take(7).ToList();
 
         OnPropertyChanged(nameof(ActiveOrdersList));
         OnPropertyChanged(nameof(UpcomingSchedule));
-
-        IsBusy = false;
     }
 }

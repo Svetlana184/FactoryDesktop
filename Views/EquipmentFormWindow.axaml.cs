@@ -8,19 +8,10 @@ namespace FactoryDesktop.Views;
 
 public partial class EquipmentFormWindow : Window
 {
-    public bool Saved { get; private set; }
 
     public EquipmentFormWindow(ApiClient api, Equipment? existing)
     {
         InitializeComponent();
-        var vm = new EquipmentFormViewModel(api, existing);
-        DataContext = vm;
-        vm.Saved += () =>
-        {
-            Saved = true;
-            Close();
-        };
+        DataContext = new EquipmentFormViewModel(api, this, existing);
     }
-
-    private void OnCancelClick(object? sender, RoutedEventArgs e) => Close();
 }

@@ -11,7 +11,4 @@ public class BrigadeService
 
     public Task<List<Brigade>?> GetAllAsync() =>
         _api.GetAsync<List<Brigade>>("brigade");
-
-    public Task<Brigade?> GetByIdAsync(int id) =>
-        _api.GetAsync<Brigade>($"brigade/{id}");
 }

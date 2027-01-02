@@ -10,8 +10,8 @@
     <DockPanel Margin="8">
 
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="{Binding EquipmentNumber}"/>
-            <TextBlock Text="{Binding Name}"/>
+            <TextBlock Text="{Binding Equipment.EquipmentNumber}" FontSize="20" FontWeight="Bold"/>
+            <TextBlock Text="{Binding Equipment.Name}" FontSize="14"/>
         </StackPanel>
 
         <TabControl SelectedIndex="{Binding SelectedTabIndex}">
@@ -21,35 +21,35 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Модель:" Width="180"/>
-                            <TextBlock Text="{Binding Model}"/>
+                            <TextBlock Text="{Binding Equipment.Model}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Заводской номер:" Width="180"/>
-                            <TextBlock Text="{Binding ZavodNumber}"/>
+                            <TextBlock Text="{Binding Equipment.ZavodNumber}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Производитель:" Width="180"/>
-                            <TextBlock Text="{Binding Manufacturer}"/>
+                            <TextBlock Text="{Binding Equipment.Manufacturer}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Дата ввода в эксплуатацию:" Width="180"/>
-                            <TextBlock Text="{Binding CommissionDate}"/>
+                            <TextBlock Text="{Binding Equipment.CommissionDate}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Дата ввода в работу:" Width="180"/>
-                            <TextBlock Text="{Binding WorkDate}"/>
+                            <TextBlock Text="{Binding Equipment.WorkDate}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Срок гарантии:" Width="180"/>
-                            <TextBlock Text="{Binding GarantiaDate}"/>
+                            <TextBlock Text="{Binding Equipment.GarantiaDate}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Статус:" Width="180"/>
-                            <TextBlock Text="{Binding Status}"/>
+                            <TextBlock Text="{Binding Equipment.Status}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Ссылка на паспорт:" Width="180"/>
-                            <TextBlock Text="{Binding PassportLink}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Equipment.PassportLink}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>

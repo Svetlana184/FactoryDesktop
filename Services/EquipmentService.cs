@@ -13,9 +13,6 @@ public class EquipmentService
     public Task<List<Equipment>?> GetAllAsync() =>
         _api.GetAsync<List<Equipment>>("api/equipment");
 
-    public Task<Equipment?> GetByIdAsync(string id) =>
-        _api.GetAsync<Equipment>($"api/equipment/{id}");
-
     public Task<List<WorkOrder>?> GetOrdersAsync(string id) =>
         _api.GetAsync<List<WorkOrder>>($"api/equipment/{id}/orders");
 
